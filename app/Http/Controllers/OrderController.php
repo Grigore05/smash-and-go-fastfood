@@ -15,6 +15,10 @@ class OrderController extends Controller
     {
         $order = $orderService->createOrder($request->validated(), $request->user());
 
+        if ($order->payment_method === 'card') {
+            return redirect()->route('orders.pay', $order->order_number);
+        }
+
         return redirect()
             ->route('orders.show', $order->order_number)
             ->with('order_placed', true);
