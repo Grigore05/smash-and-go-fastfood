@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,12 +32,22 @@ class ProductManagementController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:500'],
             'base_price' => ['required', 'numeric', 'min:1', 'max:10000'],
-            'image_path' => ['nullable', 'url', 'max:500'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
+        $imagePath = null;
+        if ($request->hasFile('image')) {
+            $stored = $request->file('image')->store('products', 'public');
+            $imagePath = Storage::url($stored);
+        }
+
         Product::create([
-            ...$validated,
+            'category_id' => $validated['category_id'],
+            'name' => $validated['name'],
             'slug' => Str::slug($validated['name']) . '-' . strtolower(Str::random(4)),
+            'description' => $validated['description'] ?? null,
+            'base_price' => $validated['base_price'],
+            'image_path' => $imagePath,
             'is_available' => true,
         ]);
 

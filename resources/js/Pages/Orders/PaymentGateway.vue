@@ -11,6 +11,8 @@ const props = defineProps<{
     simulatedWebhook: {
         payload: string;
         signature: string;
+        failed_payload: string;
+        failed_signature: string;
     };
 }>();
 
@@ -22,14 +24,12 @@ async function simulateCardPayment(succeed: boolean) {
     errorMessage.value = '';
 
     try {
-        let payloadToSend = props.simulatedWebhook.payload;
-        let signatureToSend = props.simulatedWebhook.signature;
-
-        if (!succeed) {
-            const parsed = JSON.parse(props.simulatedWebhook.payload);
-            parsed.event = 'payment.failed';
-            payloadToSend = JSON.stringify(parsed);
-        }
+        const payloadToSend = succeed
+            ? props.simulatedWebhook.payload
+            : props.simulatedWebhook.failed_payload;
+        const signatureToSend = succeed
+            ? props.simulatedWebhook.signature
+            : props.simulatedWebhook.failed_signature;
 
         const response = await fetch(route('webhooks.payment'), {
             method: 'POST',
@@ -40,7 +40,7 @@ async function simulateCardPayment(succeed: boolean) {
             body: payloadToSend,
         });
 
-        if (!response.ok && succeed) {
+        if (!response.ok) {
             errorMessage.value = 'Eroare la procesarea plății.';
             processing.value = false;
             return;

@@ -4,27 +4,28 @@ use App\Http\Controllers\Admin\OrderManagementController;
 use App\Http\Controllers\Admin\ProductManagementController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
-use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentWebhookController;
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [MenuController::class, 'index'])->name('menu.index');
 
 Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
 Route::get('/orders/{orderNumber}', [OrderController::class, 'show'])->name('orders.show');
+Route::get('/orders/{orderNumber}/pay', [PaymentController::class, 'checkout'])->name('orders.pay');
 
-Route::get('/dashboard', function () {
-    $user = request()->user();
-
-    if ($user && in_array($user->role, ['admin', 'kitchen'], true)) {
-        return redirect()->route('admin.orders.index');
-    }
-
-    return redirect()->route('menu.index');
-})->middleware(['auth'])->name('dashboard');
+Route::post('/webhooks/payment', [PaymentWebhookController::class, 'handle'])->name('webhooks.payment');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', function () {
+        if (request()->user()?->isStaff()) {
+            return redirect()->route('admin.orders.index');
+        }
+
+        return redirect()->route('menu.index');
+    })->name('dashboard');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -43,8 +44,5 @@ Route::middleware(['auth', 'role:admin,kitchen'])
             Route::patch('/products/{product}/toggle', [ProductManagementController::class, 'toggleAvailability'])->name('products.toggle');
         });
     });
-
-Route::get('/orders/{orderNumber}/pay', [PaymentController::class, 'checkout'])->name('orders.pay');
-Route::post('/webhooks/payment', [PaymentWebhookController::class, 'handle'])->name('webhooks.payment');
 
 require __DIR__.'/auth.php';

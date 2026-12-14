@@ -1,10 +1,5 @@
-<script setup lang="ts">
-import Checkbox from '@/Components/Checkbox.vue';
+﻿<script setup lang="ts">
 import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 defineProps<{
@@ -18,81 +13,105 @@ const form = useForm({
     remember: false,
 });
 
-const submit = () => {
+function submit() {
     form.post(route('login'), {
-        onFinish: () => {
-            form.reset('password');
-        },
+        onFinish: () => form.reset('password'),
     });
-};
+}
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Log in" />
+    <Head title="Autentificare — Smash &amp; Go" />
 
-        <div v-if="status" class="mb-4 text-sm font-medium text-green-600">
+    <GuestLayout>
+        <h1 class="text-xl font-extrabold text-stone-900">Intră în cont</h1>
+        <p class="mt-1 text-sm text-stone-500">
+            Autentifică-te pentru a comanda sau a gestiona bucătăria.
+        </p>
+
+        <div
+            v-if="status"
+            class="mt-4 rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-700"
+        >
             {{ status }}
         </div>
 
-        <form @submit.prevent="submit">
+        <form @submit.prevent="submit" class="mt-5 space-y-4">
             <div>
-                <InputLabel for="email" value="Email" />
-
-                <TextInput
+                <label for="email" class="block text-xs font-bold uppercase text-stone-600">
+                    Email
+                </label>
+                <input
                     id="email"
-                    type="email"
-                    class="mt-1 block w-full"
                     v-model="form.email"
+                    type="email"
                     required
                     autofocus
                     autocomplete="username"
+                    placeholder="admin@fastfood.md"
+                    class="mt-1 w-full rounded-xl border-stone-300 text-sm focus:border-orange-500 focus:ring-orange-500"
                 />
-
-                <InputError class="mt-2" :message="form.errors.email" />
+                <p v-if="form.errors.email" class="mt-1 text-xs text-red-600">
+                    {{ form.errors.email }}
+                </p>
             </div>
 
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
-
-                <TextInput
+            <div>
+                <div class="flex items-center justify-between">
+                    <label for="password" class="block text-xs font-bold uppercase text-stone-600">
+                        Parolă
+                    </label>
+                    <Link
+                        v-if="canResetPassword"
+                        :href="route('password.request')"
+                        class="text-xs font-semibold text-orange-600 hover:underline"
+                    >
+                        Ai uitat parola?
+                    </Link>
+                </div>
+                <input
                     id="password"
-                    type="password"
-                    class="mt-1 block w-full"
                     v-model="form.password"
+                    type="password"
                     required
                     autocomplete="current-password"
+                    placeholder="••••••••"
+                    class="mt-1 w-full rounded-xl border-stone-300 text-sm focus:border-orange-500 focus:ring-orange-500"
                 />
-
-                <InputError class="mt-2" :message="form.errors.password" />
+                <p v-if="form.errors.password" class="mt-1 text-xs text-red-600">
+                    {{ form.errors.password }}
+                </p>
             </div>
 
-            <div class="mt-4 block">
-                <label class="flex items-center">
-                    <Checkbox name="remember" v-model:checked="form.remember" />
-                    <span class="ms-2 text-sm text-gray-600"
-                        >Remember me</span
-                    >
-                </label>
-            </div>
+            <label class="flex items-center gap-2 text-sm text-stone-600">
+                <input
+                    v-model="form.remember"
+                    type="checkbox"
+                    class="rounded border-stone-300 text-orange-600 focus:ring-orange-500"
+                />
+                <span>Ține-mă minte</span>
+            </label>
 
-            <div class="mt-4 flex items-center justify-end">
-                <Link
-                    v-if="canResetPassword"
-                    :href="route('password.request')"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                >
-                    Forgot your password?
-                </Link>
-
-                <PrimaryButton
-                    class="ms-4"
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Log in
-                </PrimaryButton>
-            </div>
+            <button
+                type="submit"
+                :disabled="form.processing"
+                class="w-full rounded-xl bg-gradient-to-r from-orange-600 to-red-600 py-3 text-sm font-extrabold text-white shadow-lg shadow-orange-600/20 transition hover:from-orange-700 hover:to-red-700 disabled:opacity-50"
+            >
+                {{ form.processing ? 'Se autentifică...' : 'Intră în cont' }}
+            </button>
         </form>
+
+        <div class="mt-6 border-t border-stone-100 pt-4 text-center text-sm text-stone-600">
+            Nu ai cont?
+            <Link :href="route('register')" class="font-bold text-orange-600 hover:underline">
+                Creează unul acum
+            </Link>
+        </div>
+
+        <div class="mt-4 text-center">
+            <Link :href="route('menu.index')" class="text-xs font-semibold text-stone-500 hover:text-stone-800">
+                ← Înapoi la meniu
+            </Link>
+        </div>
     </GuestLayout>
 </template>

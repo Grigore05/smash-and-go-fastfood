@@ -1,10 +1,6 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
 defineProps<{
     status?: string;
@@ -14,53 +10,55 @@ const form = useForm({
     email: '',
 });
 
-const submit = () => {
+function submit() {
     form.post(route('password.email'));
-};
+}
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Forgot Password" />
+    <Head title="Recuperare parolă — Smash &amp; Go" />
 
-        <div class="mb-4 text-sm text-gray-600">
-            Forgot your password? No problem. Just let us know your email
-            address and we will email you a password reset link that will allow
-            you to choose a new one.
-        </div>
+    <GuestLayout>
+        <h1 class="text-xl font-extrabold text-stone-900">Ai uitat parola?</h1>
+        <p class="mt-1 text-sm text-stone-500">
+            Introdu adresa de email și îți vom trimite un link pentru a seta o parolă nouă.
+        </p>
 
         <div
             v-if="status"
-            class="mb-4 text-sm font-medium text-green-600"
+            class="mt-4 rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-700"
         >
             {{ status }}
         </div>
 
-        <form @submit.prevent="submit">
+        <form @submit.prevent="submit" class="mt-5 space-y-4">
             <div>
-                <InputLabel for="email" value="Email" />
-
-                <TextInput
+                <label for="email" class="block text-xs font-bold uppercase text-stone-600">Email</label>
+                <input
                     id="email"
-                    type="email"
-                    class="mt-1 block w-full"
                     v-model="form.email"
+                    type="email"
                     required
                     autofocus
                     autocomplete="username"
+                    class="mt-1 w-full rounded-xl border-stone-300 text-sm focus:border-orange-500 focus:ring-orange-500"
                 />
-
-                <InputError class="mt-2" :message="form.errors.email" />
+                <p v-if="form.errors.email" class="mt-1 text-xs text-red-600">{{ form.errors.email }}</p>
             </div>
 
-            <div class="mt-4 flex items-center justify-end">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Email Password Reset Link
-                </PrimaryButton>
-            </div>
+            <button
+                type="submit"
+                :disabled="form.processing"
+                class="w-full rounded-xl bg-gradient-to-r from-orange-600 to-red-600 py-3 text-sm font-extrabold text-white shadow-lg shadow-orange-600/20 transition hover:from-orange-700 hover:to-red-700 disabled:opacity-50"
+            >
+                {{ form.processing ? 'Se trimite...' : 'Trimite linkul de resetare' }}
+            </button>
         </form>
+
+        <div class="mt-6 border-t border-stone-100 pt-4 text-center text-sm text-stone-600">
+            <Link :href="route('login')" class="font-bold text-orange-600 hover:underline">
+                Înapoi la autentificare
+            </Link>
+        </div>
     </GuestLayout>
 </template>

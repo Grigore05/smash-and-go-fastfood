@@ -1,7 +1,6 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed } from 'vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps<{
@@ -10,50 +9,44 @@ const props = defineProps<{
 
 const form = useForm({});
 
-const submit = () => {
+function submit() {
     form.post(route('verification.send'));
-};
+}
 
-const verificationLinkSent = computed(
-    () => props.status === 'verification-link-sent',
-);
+const verificationLinkSent = computed(() => props.status === 'verification-link-sent');
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Email Verification" />
+    <Head title="Verificare email — Smash &amp; Go" />
 
-        <div class="mb-4 text-sm text-gray-600">
-            Thanks for signing up! Before getting started, could you verify your
-            email address by clicking on the link we just emailed to you? If you
-            didn't receive the email, we will gladly send you another.
-        </div>
+    <GuestLayout>
+        <h1 class="text-xl font-extrabold text-stone-900">Verifică adresa de email</h1>
+        <p class="mt-1 text-sm text-stone-500">
+            Ți-am trimis un link de verificare pe adresa de email. Dă click pe el pentru a-ți
+            activa contul. Dacă nu l-ai primit, îl poți retrimite.
+        </p>
 
         <div
-            class="mb-4 text-sm font-medium text-green-600"
             v-if="verificationLinkSent"
+            class="mt-4 rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-700"
         >
-            A new verification link has been sent to the email address you
-            provided during registration.
+            Un nou link de verificare a fost trimis pe adresa ta de email.
         </div>
 
-        <form @submit.prevent="submit">
-            <div class="mt-4 flex items-center justify-between">
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Resend Verification Email
-                </PrimaryButton>
-
-                <Link
-                    :href="route('logout')"
-                    method="post"
-                    as="button"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >Log Out</Link
-                >
-            </div>
+        <form @submit.prevent="submit" class="mt-5">
+            <button
+                type="submit"
+                :disabled="form.processing"
+                class="w-full rounded-xl bg-gradient-to-r from-orange-600 to-red-600 py-3 text-sm font-extrabold text-white shadow-lg shadow-orange-600/20 transition hover:from-orange-700 hover:to-red-700 disabled:opacity-50"
+            >
+                {{ form.processing ? 'Se trimite...' : 'Retrimite emailul de verificare' }}
+            </button>
         </form>
+
+        <div class="mt-6 border-t border-stone-100 pt-4 text-center text-sm text-stone-600">
+            <Link :href="route('logout')" method="post" as="button" class="font-bold text-orange-600 hover:underline">
+                Delogare
+            </Link>
+        </div>
     </GuestLayout>
 </template>
